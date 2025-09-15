@@ -1,0 +1,37 @@
+# dlibをインストールする
+!pip install dlib
+
+# dlibを準備する
+from google.colab import drive
+drive.mount('/content/drive')
+!wget -P "/content/drive/MyDrive/download" http://dlib.net/files/shape_predictor_68_face_landmarks.dat.bz2
+!bunzip2 -f /content/drive/MyDrive/download/shape_predictor_68_face_landmarks.dat.bz2
+
+# 指定の画像を読み込んで表示する
+from google.colab import files
+from matplotlib.image import imread
+import matplotlib.pyplot as plt
+image_files = files.upload()
+image_file_name = list(image_files.keys())[0]
+image = imread(image_file_name)
+plt.imshow(image)
+plt.show()
+
+# 顔の特徴点を画像上に描画する
+import dlib
+plt.imshow(image)
+detector = dlib.get_frontal_face_detector()
+predictor = dlib.shape_predictor('/content/drive/MyDrive/download/shape_predictor_68_face_landmarks.dat')
+d = detector(image,1)[0]
+landmarks = predictor(image,d)
+for i in range(0,68):
+  plt.plot(landmarks.part(i).x,landmarks.part(i).y,'w.')
+plt.show()
+
+# 顔の特徴点の座標(x,y)をcsvファイル形式で保存する
+import csv
+with open('/content/drive/MyDrive/download/result.csv','w') as f:
+  writer = csv.writer(f)
+  for i in range(0,68):
+    writer.writerow([landmarks.part(i).x,landmarks.part(i).y])
+f.close()
